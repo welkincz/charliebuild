@@ -24,6 +24,12 @@ assert.equal(
   'retired Instagram QR asset is removed',
 );
 
+assert.doesNotMatch(
+  html,
+  /fonts\.googleapis|fonts\.gstatic/i,
+  'Playfair Display is self-hosted, not loaded from Google Fonts',
+);
+
 assert.match(html, /assets\/wechat-qr\.png/, 'WeChat QR asset is rendered');
 assert.match(
   html,

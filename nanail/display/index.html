@@ -10,7 +10,15 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="./assets/work-4.webp" as="image">
   <link rel="preload" href="./assets/wechat-qr.png" as="image">
+  <link rel="preload" href="./assets/fonts/playfair-display-italic-500-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face {
+      font-family: "Playfair Display";
+      font-style: italic;
+      font-weight: 500;
+      font-display: swap;
+      src: url("./assets/fonts/playfair-display-italic-500-latin.woff2") format("woff2");
+    }
     :root {
       color-scheme: light;
       --porcelain: #fbf8fa;
@@ -227,12 +235,17 @@
     .scene.is-active .scene-copy p { animation: copy-arrive .72s .52s cubic-bezier(.2,.7,.2,1) both; }
 
 
-    /* 圣诞本甲活动拼图：价格印在图上，不能裁切，也不能被 Ken Burns 推近后切掉数字。
-       这张用 contain 完整放入，关掉推近和闪光，标题放在图下方的独立条里，不压到价格。 */
+    /* 圣诞本甲活动拼图（已定 B 版）：象牙底 + 金框价签，关掉 Ken Burns。
+       图上原价用标签盖住，整张拼图 object-fit contain，不裁切。
+       底部标题已去掉，好把拼图尽量放大。 */
     .scene--promo {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
-      background: #24181c;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(122, 48, 64, .2), transparent 46%),
+        radial-gradient(ellipse at 0% 100%, rgba(92, 107, 88, .12), transparent 40%),
+        radial-gradient(ellipse at 100% 80%, rgba(122, 48, 64, .1), transparent 42%),
+        #f3e8df;
     }
 
     .scene--promo::before,
@@ -244,39 +257,166 @@
     .scene--promo img,
     .scene--promo.is-active img,
     .scene--promo.is-leaving img {
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      object-fit: contain;
-      object-position: center center;
       transform: none;
       animation: none;
     }
 
-    .scene--promo .scene-copy {
+    .promo-stage {
       position: relative;
-      inset: auto;
-      left: auto;
-      right: auto;
-      top: auto;
-      bottom: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 4px;
+      height: 100%;
+      min-height: 0;
+      padding: 4px 8px 8px;
+      isolation: isolate;
+    }
+
+    .promo-kicker {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: .5em;
+      margin: 0;
+      padding: 2px 168px 2px 8px;
+      color: #7a3040;
+      font-family: "Playfair Display", Palatino, "Palatino Linotype", serif;
+      font-size: clamp(1.12rem, 2vw, 1.5rem);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: .04em;
+      line-height: 1.15;
+      background: linear-gradient(90deg, transparent, rgba(122, 48, 64, .1), transparent);
+    }
+
+    .promo-kicker small {
+      color: #7a3040;
+      font-family: "Avenir Next", Avenir, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: .52em;
+      font-style: normal;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .promo-kicker .promo-bow {
+      width: 1.05em;
+      height: auto;
+      flex: 0 0 auto;
+      transform: translateY(.08em);
+    }
+
+    .promo-collage {
+      position: relative;
+      justify-self: center;
+      align-self: center;
+      aspect-ratio: 3 / 4;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      margin: 0;
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 1px rgba(176, 141, 87, .45),
+        0 0 0 4px rgba(255, 250, 244, .9),
+        0 0 0 5px rgba(176, 141, 87, .28),
+        0 10px 28px rgba(55, 31, 57, .14);
+      overflow: hidden;
+      background: #efe6dc;
+    }
+
+    .promo-collage img {
+      display: block;
       width: 100%;
-      max-width: none;
-      padding: clamp(10px, 1.6svh, 18px) clamp(16px, 3vw, 28px) clamp(12px, 1.8svh, 22px);
-      color: #fffaf7;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+    }
+
+    .promo-tags {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      pointer-events: none;
+    }
+
+    .promo-tags li {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      min-width: 2.45em;
+      padding: .16em .5em .18em;
+      color: #fffaf4;
+      font-size: clamp(.85rem, 1.5vw, 1.12rem);
+      font-weight: 700;
+      letter-spacing: .02em;
+      line-height: 1.15;
       text-align: center;
-      text-shadow: none;
-      background: #24181c;
+      background: linear-gradient(180deg, #c4a574, #9a7540);
+      border: 1px solid rgba(255, 248, 230, .7);
+      border-radius: 999px;
+      box-shadow: 0 5px 12px rgba(80, 40, 12, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
     }
 
-    .scene--promo .scene-copy h1 {
-      max-width: none;
-      font-size: clamp(1.55rem, 2.8vw, 2.4rem);
-      letter-spacing: -.045em;
+    .promo-ornaments,
+    .promo-flakes {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
     }
 
-    .scene--promo .scene-copy p {
-      margin: .28em 0 0;
+    .promo-stage > .promo-kicker,
+    .promo-stage > .promo-collage {
+      position: relative;
+      z-index: 1;
+    }
+
+    .promo-ornaments svg {
+      position: absolute;
+      width: clamp(36px, 5.5vw, 52px);
+      height: auto;
+      color: #b08d57;
+      opacity: .9;
+    }
+
+    .promo-ornaments .o-tl { top: 2px; left: 2px; }
+    .promo-ornaments .o-tr { top: 2px; right: 2px; transform: scaleX(-1); }
+    .promo-ornaments .o-bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+    .promo-ornaments .o-br { bottom: 2px; right: 2px; transform: scale(-1); }
+
+    .promo-flakes i {
+      position: absolute;
+      display: block;
+      width: var(--s, 8px);
+      height: var(--s, 8px);
+      color: #c4a574;
+      opacity: .75;
+      left: var(--x);
+      top: var(--y);
+      transform: scale(1.25);
+    }
+
+    .promo-flakes i svg { display: block; width: 100%; height: 100%; }
+
+    .promo-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(80, 48, 40, .1) 100%);
+    }
+
+    .showcase:has(.scene--promo.is-active) .scene-counter {
+      top: 6px;
+      right: 8px;
+      background: rgba(251, 246, 240, .94);
     }
 
     .scene-counter {
@@ -578,8 +718,27 @@
         <div class="scene-copy"><h1>温柔，<br>也会发光。</h1><p>NaNail · 你的下一款美甲</p></div>
       </div>
       <div class="scene scene--promo" data-copy-zone="promo" aria-hidden="true">
-        <img src="./assets/christmas-promo.webp" alt="圣诞本甲活动款式拼图，五款自然甲设计，价格标在图上" width="1440" height="1920" loading="eager">
-        <div class="scene-copy"><h1>圣诞本甲，已上新。</h1><p>Christmas · 圣诞限定款</p></div>
+        <div class="promo-stage">
+          <div class="promo-vignette" aria-hidden="true"></div>
+          <div class="promo-ornaments" aria-hidden="true">
+            <svg class="o-tl" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 70V22C10 12 14 8 24 8h48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 16c8 0 10 8 10 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="70" r="2.1" fill="currentColor"/><circle cx="72" cy="8" r="2.1" fill="currentColor"/></svg>
+            <svg class="o-tr" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 70V22C10 12 14 8 24 8h48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 16c8 0 10 8 10 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="70" r="2.1" fill="currentColor"/><circle cx="72" cy="8" r="2.1" fill="currentColor"/></svg>
+            <svg class="o-bl" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 70V22C10 12 14 8 24 8h48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 16c8 0 10 8 10 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="70" r="2.1" fill="currentColor"/><circle cx="72" cy="8" r="2.1" fill="currentColor"/></svg>
+            <svg class="o-br" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 70V22C10 12 14 8 24 8h48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 16c8 0 10 8 10 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="70" r="2.1" fill="currentColor"/><circle cx="72" cy="8" r="2.1" fill="currentColor"/></svg>
+          </div>
+          <div class="promo-flakes" aria-hidden="true"><i style="--x:6%;--y:18%;--s:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i><i style="--x:12%;--y:72%;--s:7px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i><i style="--x:28%;--y:8%;--s:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i><i style="--x:88%;--y:28%;--s:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i><i style="--x:92%;--y:62%;--s:7px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i><i style="--x:78%;--y:88%;--s:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i><i style="--x:18%;--y:42%;--s:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M5 6.5l14 11M5 17.5l14-11"/></svg></i></div>
+          <p class="promo-kicker"><svg class="promo-bow" viewBox="0 0 36 24" aria-hidden="true"><path d="M18 13c-4-8-14-9-14-3s8 8 14 6c6 2 14-0 14-6s-10 5-14 3z" fill="#7a3040"/><path d="M18 13c-4-8-14-9-14-3s8 8 14 6z" fill="#9a3d4c"/><circle cx="18" cy="13.5" r="2.4" fill="#c4a574"/><path d="M16.6 15.2l-1.4 7M19.4 15.2l1.4 7" stroke="#7a3040" stroke-width="1.4" stroke-linecap="round"/></svg>Merry Christmas <small>圣诞限定</small></p>
+          <figure class="promo-collage">
+            <img src="./assets/christmas-promo.webp" alt="圣诞本甲活动款式拼图，五款自然甲设计" width="1440" height="1920" loading="eager">
+            <ol class="promo-tags" aria-hidden="true">
+              <li style="--x:37.4%;--y:27.2%">$65</li>
+              <li style="--x:66.1%;--y:37.7%">$68</li>
+              <li style="--x:41.0%;--y:57.1%">$58</li>
+              <li style="--x:39.7%;--y:93.4%">$75</li>
+              <li style="--x:90.1%;--y:85.9%">$68</li>
+            </ol>
+          </figure>
+        </div>
       </div>
       <div class="scene" data-copy-zone="top-right" style="--photo-position:center 62%" aria-hidden="true">
         <img src="./assets/work-9.webp" alt="裸粉杏仁甲配黑白法式边，点缀波点、条纹和细钻" width="1500" height="2000" loading="eager">
