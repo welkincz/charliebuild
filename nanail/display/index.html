@@ -226,6 +226,59 @@
     .scene.is-active .scene-copy h1 { animation: copy-arrive .78s .27s cubic-bezier(.2,.7,.2,1) both; }
     .scene.is-active .scene-copy p { animation: copy-arrive .72s .52s cubic-bezier(.2,.7,.2,1) both; }
 
+
+    /* 圣诞本甲活动拼图：价格印在图上，不能裁切，也不能被 Ken Burns 推近后切掉数字。
+       这张用 contain 完整放入，关掉推近和闪光，标题放在图下方的独立条里，不压到价格。 */
+    .scene--promo {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      background: #24181c;
+    }
+
+    .scene--promo::before,
+    .scene--promo::after {
+      content: none;
+      animation: none;
+    }
+
+    .scene--promo img,
+    .scene--promo.is-active img,
+    .scene--promo.is-leaving img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      object-position: center center;
+      transform: none;
+      animation: none;
+    }
+
+    .scene--promo .scene-copy {
+      position: relative;
+      inset: auto;
+      left: auto;
+      right: auto;
+      top: auto;
+      bottom: auto;
+      width: 100%;
+      max-width: none;
+      padding: clamp(10px, 1.6svh, 18px) clamp(16px, 3vw, 28px) clamp(12px, 1.8svh, 22px);
+      color: #fffaf7;
+      text-align: center;
+      text-shadow: none;
+      background: #24181c;
+    }
+
+    .scene--promo .scene-copy h1 {
+      max-width: none;
+      font-size: clamp(1.55rem, 2.8vw, 2.4rem);
+      letter-spacing: -.045em;
+    }
+
+    .scene--promo .scene-copy p {
+      margin: .28em 0 0;
+    }
+
     .scene-counter {
       position: absolute;
       z-index: 3;
@@ -523,6 +576,10 @@
       <div class="scene is-active" data-copy-zone="top-right" style="--photo-position:center 57%" aria-hidden="false">
         <img src="./assets/work-4.webp" alt="粉色清透珠光美甲，双手展示作品" width="1800" height="2392" fetchpriority="high">
         <div class="scene-copy"><h1>温柔，<br>也会发光。</h1><p>NaNail · 你的下一款美甲</p></div>
+      </div>
+      <div class="scene scene--promo" data-copy-zone="promo" aria-hidden="true">
+        <img src="./assets/christmas-promo.webp" alt="圣诞本甲活动款式拼图，五款自然甲设计，价格标在图上" width="1440" height="1920" loading="eager">
+        <div class="scene-copy"><h1>圣诞本甲，已上新。</h1><p>Christmas · 圣诞限定款</p></div>
       </div>
       <div class="scene" data-copy-zone="top-right" style="--photo-position:center 62%" aria-hidden="true">
         <img src="./assets/work-9.webp" alt="裸粉杏仁甲配黑白法式边，点缀波点、条纹和细钻" width="1500" height="2000" loading="eager">

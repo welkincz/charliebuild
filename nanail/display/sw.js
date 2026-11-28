@@ -8,7 +8,7 @@
 //
 // 改过 display/ 里的任何文件之后，把 VERSION 往上加一位再部署，
 // 否则 iPad 上缓存的旧图片不会被替换。
-const VERSION = 'nanail-v6';
+const VERSION = 'nanail-v7';
 
 const PRECACHE = [
   '/',
@@ -22,6 +22,7 @@ const PRECACHE = [
   '/assets/work-11.webp',
   '/assets/work-12.webp',
   '/assets/work-13.webp',
+  '/assets/christmas-promo.webp',
   '/assets/wechat-qr.png',
   '/assets/pearl-ribbon-atmosphere.webp',
 ];

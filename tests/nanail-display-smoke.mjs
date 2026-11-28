@@ -44,7 +44,7 @@ assert.equal(
 );
 
 const sceneSafeZones = html.match(/<div class="scene[^"]*" data-copy-zone="[^"]+"/g) ?? [];
-assert.equal(sceneSafeZones.length, 9, 'every work scene declares an image-specific copy-safe zone');
+assert.equal(sceneSafeZones.length, 10, 'every work scene declares an image-specific copy-safe zone');
 
 for (const match of html.matchAll(/(?:src|href)="\.\/(assets\/[^"?#]+)"/g)) {
   const assetPath = resolve(dirname(pagePath), match[1]);
