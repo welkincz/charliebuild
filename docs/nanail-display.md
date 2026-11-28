@@ -10,7 +10,7 @@ without caching.
 
 This is a silent, looping page for an iPad facing out through the salon door,
 mounted on the inside face of the glass. The work photos change while the WeChat
-booking and Instagram work codes stay in one place. The page supports portrait
+booking code stays in one place. The page supports portrait
 and landscape screens and a reduced-motion setting.
 
 ## Content and updates
@@ -26,10 +26,6 @@ and landscape screens and a reduced-motion setting.
   it is a version-5 code carrying a high error-correction level so the WeChat
   logo can sit in the middle, and WeChat's scanner keys off the `u.wechat.com`
   domain. Recheck it whenever the account or appointment method changes.
-- The Instagram QR is a plain black-and-white code generated from
-  `https://nanail.charliebuild.com/ig`. It deliberately is not the Instagram
-  gradient nametag code — the low-contrast gradient scans worse through glass
-  with glare on it.
 - The current page states no price or promotion. `index.html` has a commented-out
   `.booking-facts` line with the layout slot already reserved for opening hours
   and a price floor. Fill it in only with exact numbers, and remove them when
@@ -43,15 +39,12 @@ styling detail:
 
 | | portrait | landscape |
 |---|---|---|
-| WeChat | 295pt ≈ 5.7cm | 271pt ≈ 5.2cm |
-| Instagram | 205pt ≈ 3.9cm | 189pt ≈ 3.6cm |
+| WeChat | 312pt ≈ 6.0cm | 330pt ≈ 6.4cm |
 
-`tests/nanail-display-smoke.mjs` pins a floor under both so a later layout
-change cannot quietly shrink them back.
-
-The Instagram handle is set at roughly 24px rather than caption size, because
-"walk past, remember the name, look it up at home" happens more often than
-someone stopping to scan.
+`tests/nanail-display-smoke.mjs` pins a 190pt floor under the WeChat code so a
+later layout change cannot quietly shrink it back. The landscape size is a
+little larger than it was when Instagram shared the panel, so the remaining
+code is easier to scan through the glass.
 
 ## Offline behaviour
 
@@ -95,8 +88,10 @@ reason on a page that changes a few times a year.
 
 ## Counting scans
 
-`/ig` records a scan and then 302s to the Instagram profile, so the door display
-can be told apart from every other way someone finds the account. The KV
+`/ig` still records a scan and then 302s to the Instagram profile, so older
+links and any leftover printed codes can be told apart from every other way
+someone finds the account. The door display itself no longer shows that QR.
+The KV
 namespace is already created and bound as `SCANS` in `nanail/wrangler.jsonc`.
 `/scans` returns the rolling total, today's count, and a per-day breakdown as
 JSON.
@@ -147,8 +142,8 @@ The whole layout drifts by 4px over a 15-minute cycle. It is not a visual
 effect — it stops the masthead and the booking panel from burning their static
 pixels into one spot. It stays on even under reduced-motion for that reason.
 
-Both QRs have been decoded from local rendered iPad portrait and landscape
-screenshots. That confirms their pixels are readable by one scanner; it does
+The WeChat QR has been decoded from local rendered iPad portrait and landscape
+screenshots. That confirms its pixels are readable by one scanner; it does
 not establish a reliable scan distance through the actual glass. A printed QR
 next to the iPad is a useful fallback when the screen is off or reflections are
 strong.
